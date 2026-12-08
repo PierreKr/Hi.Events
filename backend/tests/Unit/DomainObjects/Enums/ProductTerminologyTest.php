@@ -2,12 +2,28 @@
 
 namespace Tests\Unit\DomainObjects\Enums;
 
-use HiEvents\DomainObjects\Enums\EventCategory;
+use HiEvents\Models\EventCategory;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use HiEvents\DomainObjects\Enums\ProductTerminology;
 use Tests\TestCase;
 
 class ProductTerminologyTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach ([
+            'WELLNESS' => 'CLASSES', 'SPIRITUALITY' => 'CLASSES', 'DANCE' => 'CLASSES',
+            'WORKSHOP' => 'REGISTRATIONS', 'EDUCATION' => 'REGISTRATIONS', 'TOURS' => 'BOOKINGS',
+            'BUSINESS' => 'PASSES', 'TECH' => 'PASSES', 'MUSIC' => 'TICKETS', 'OTHER' => 'TICKETS',
+        ] as $key => $terminology) {
+            EventCategory::query()->updateOrCreate(['key' => $key], ['name' => $key, 'terminology' => $terminology]);
+        }
+    }
+
     public function test_for_category_maps_categories_to_terminology(): void
     {
         $this->assertSame(ProductTerminology::CLASSES, ProductTerminology::forCategory('WELLNESS'));
@@ -30,8 +46,8 @@ class ProductTerminologyTest extends TestCase
 
     public function test_every_event_category_resolves_to_a_terminology(): void
     {
-        foreach (EventCategory::cases() as $category) {
-            $terminology = $category->terminology();
+        foreach (EventCategory::query()->pluck('key') as $key) {
+            $terminology = ProductTerminology::forCategory($key);
 
             $this->assertNotSame('', $terminology->defaultProductCategoryName());
             $this->assertNotSame('', $terminology->defaultNoProductsMessage());

@@ -16,7 +16,15 @@ enum ProductTerminology
             return self::TICKETS;
         }
 
-        return EventCategory::tryFrom($category)?->terminology() ?? self::TICKETS;
+        $name = \HiEvents\Models\EventCategory::query()->where('key', $category)->value('terminology');
+
+        foreach (self::cases() as $case) {
+            if ($case->name === $name) {
+                return $case;
+            }
+        }
+
+        return self::TICKETS;
     }
 
     public function defaultProductCategoryName(): string

@@ -3,7 +3,7 @@
 namespace HiEvents\Mcp\Resources;
 
 use DateTimeZone;
-use HiEvents\DomainObjects\Enums\EventCategory;
+use HiEvents\Models\EventCategory;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,7 +27,7 @@ class ReferenceValuesResource extends Resource
         return Response::json([
             'currencies' => array_values($currencies),
             'timezones' => DateTimeZone::listIdentifiers(),
-            'event_categories' => EventCategory::valuesArray(),
+            'event_categories' => EventCategory::activeKeys(),
         ]);
     }
 }
