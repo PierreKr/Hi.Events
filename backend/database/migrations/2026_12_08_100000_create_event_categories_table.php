@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Former hard-coded categories: key => [name, emoji, terminology]
-     */
     private const DEFAULTS = [
         'NIGHTLIFE' => ['Nightlife', '🪩', 'TICKETS'],
         'FESTIVAL' => ['Festival', '🎪', 'TICKETS'],
@@ -67,7 +64,6 @@ return new class extends Migration
         }
         DB::table('event_categories')->insert($rows);
 
-        // events.category is a free string now; validity is enforced by the application
         DB::statement('ALTER TABLE events DROP CONSTRAINT IF EXISTS events_category_check');
         DB::statement('ALTER TABLE events ALTER COLUMN category TYPE VARCHAR(32)');
     }

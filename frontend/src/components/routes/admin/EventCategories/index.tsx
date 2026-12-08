@@ -142,7 +142,6 @@ const EventCategories = () => {
                         <Table.Th>{t`Category`}</Table.Th>
                         <Table.Th>{t`Key`}</Table.Th>
                         <Table.Th>{t`Wording`}</Table.Th>
-                        <Table.Th>{t`Events`}</Table.Th>
                         <Table.Th>{t`Status`}</Table.Th>
                         <Table.Th/>
                     </Table.Tr>
@@ -153,7 +152,6 @@ const EventCategories = () => {
                             <Table.Td>{category.emoji} {category.name}</Table.Td>
                             <Table.Td><Text size="sm" c="dimmed">{category.key}</Text></Table.Td>
                             <Table.Td>{terminologyOptions().find(o => o.value === category.terminology)?.label}</Table.Td>
-                            <Table.Td>{category.event_count ?? 0}</Table.Td>
                             <Table.Td>
                                 <Badge color={category.is_active ? 'green' : 'gray'} variant="light">
                                     {category.is_active ? t`Active` : t`Inactive`}
@@ -178,7 +176,7 @@ const EventCategories = () => {
                         </Table.Tr>
                     ))}
                     {!isLoading && categories.length === 0 && (
-                        <Table.Tr><Table.Td colSpan={6}><Text c="dimmed" ta="center">{t`No categories yet`}</Text></Table.Td></Table.Tr>
+                        <Table.Tr><Table.Td colSpan={5}><Text c="dimmed" ta="center">{t`No categories yet`}</Text></Table.Td></Table.Tr>
                     )}
                 </Table.Tbody>
             </Table>

@@ -4,32 +4,30 @@ declare(strict_types=1);
 
 namespace HiEvents\Http\Actions\Admin\EventCategories;
 
+use HiEvents\Exceptions\ResourceConflictException;
+use HiEvents\Exceptions\ResourceNotFoundException;
 use HiEvents\Http\Actions\BaseAction;
-use HiEvents\Models\EventCategory;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
+use HiEvents\Services\Application\Handlers\EventCategory\DeleteEventCategoryHandler;
+use Symfony\Component\HttpFoundation\Response;
 
 class DeleteEventCategoryAction extends BaseAction
 {
-    public function __invoke(int $eventCategoryId): Response|\Illuminate\Http\JsonResponse
+    public function __construct(
+        private readonly DeleteEventCategoryHandler $handler,
+    ) {}
+
+    public function __invoke(int $eventCategoryId): Response
     {
         $this->requireSuperAdmin();
 
-        $category = EventCategory::query()->findOrFail($eventCategoryId);
-
-        if ($category->key === EventCategory::FALLBACK_KEY) {
-            return $this->errorResponse(__('The fallback category cannot be deleted.'), 422);
+        try {
+            $this->handler->handle($eventCategoryId);
+        } catch (ResourceNotFoundException) {
+            return $this->notFoundResponse();
+        } catch (ResourceConflictException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_CONFLICT);
         }
 
-        if (DB::table('events')->where('category', $category->key)->exists()) {
-            return $this->errorResponse(
-                __('This category is used by existing events. Deactivate it instead of deleting it.'),
-                409,
-            );
-        }
-
-        $category->delete();
-
-        return $this->noContentResponse();
+        return $this->deletedResponse();
     }
 }

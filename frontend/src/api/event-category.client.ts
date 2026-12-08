@@ -15,7 +15,6 @@ export interface AdminEventCategory extends PublicEventCategory {
     id: IdParam;
     sort_order: number;
     is_active: boolean;
-    event_count?: number;
 }
 
 export interface UpsertEventCategoryData {

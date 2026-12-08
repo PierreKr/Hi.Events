@@ -4,28 +4,44 @@ declare(strict_types=1);
 
 namespace HiEvents\Http\Actions\Admin\EventCategories;
 
+use HiEvents\Exceptions\ResourceConflictException;
+use HiEvents\Exceptions\ResourceNotFoundException;
 use HiEvents\Http\Actions\BaseAction;
 use HiEvents\Http\Request\EventCategory\UpsertEventCategoryRequest;
-use HiEvents\Models\EventCategory;
+use HiEvents\Resources\EventCategory\EventCategoryResource;
+use HiEvents\Services\Application\Handlers\EventCategory\DTO\UpsertEventCategoryDTO;
+use HiEvents\Services\Application\Handlers\EventCategory\UpdateEventCategoryHandler;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class UpdateEventCategoryAction extends BaseAction
 {
-    public function __invoke(UpsertEventCategoryRequest $request, int $eventCategoryId): JsonResponse
+    public function __construct(
+        private readonly UpdateEventCategoryHandler $handler,
+    ) {}
+
+    public function __invoke(UpsertEventCategoryRequest $request, int $eventCategoryId): JsonResponse|Response
     {
         $this->requireSuperAdmin();
 
-        $category = EventCategory::query()->findOrFail($eventCategoryId);
-
-        if ($category->key === EventCategory::FALLBACK_KEY && ! $request->validated('is_active')) {
-            return $this->errorResponse(__('The fallback category cannot be deactivated.'), 422);
+        try {
+            $category = $this->handler->handle(new UpsertEventCategoryDTO(
+                name: $request->validated('name'),
+                terminology: $request->validated('terminology'),
+                isActive: $request->validated('is_active'),
+                emoji: $request->validated('emoji'),
+                sortOrder: $request->validated('sort_order'),
+                eventCategoryId: $eventCategoryId,
+            ));
+        } catch (ResourceNotFoundException) {
+            return $this->notFoundResponse();
+        } catch (ResourceConflictException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_CONFLICT);
         }
 
-        $category->update([
-            ...$request->safe()->except('key'),
-            'sort_order' => $request->validated('sort_order') ?? $category->sort_order,
-        ]);
-
-        return $this->jsonResponse(['data' => GetAllEventCategoriesAdminAction::format($category->refresh())]);
+        return $this->resourceResponse(
+            resource: EventCategoryResource::class,
+            data: $category,
+        );
     }
 }

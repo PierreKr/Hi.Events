@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace HiEvents\Http\Request\EventCategory;
 
+use HiEvents\DomainObjects\Enums\ProductTerminology;
 use HiEvents\Http\Request\BaseRequest;
-use HiEvents\Models\EventCategory;
 use Illuminate\Validation\Rule;
 
 class UpsertEventCategoryRequest extends BaseRequest
@@ -15,12 +15,11 @@ class UpsertEventCategoryRequest extends BaseRequest
         $rules = [
             'name' => ['required', 'string', 'min:1', 'max:100'],
             'emoji' => ['nullable', 'string', 'max:16'],
-            'terminology' => ['required', Rule::in(EventCategory::terminologyNames())],
+            'terminology' => ['required', Rule::in(array_column(ProductTerminology::cases(), 'name'))],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['required', 'boolean'],
         ];
 
-        // The key is what events reference, so it can only be set on creation.
         if ($this->isMethod('POST')) {
             $rules['key'] = ['required', 'string', 'regex:/^[A-Z][A-Z0-9_]{1,31}$/', 'unique:event_categories,key'];
         }

@@ -2,53 +2,27 @@
 
 namespace Tests\Unit\DomainObjects\Enums;
 
-use HiEvents\Models\EventCategory;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use HiEvents\DomainObjects\Enums\ProductTerminology;
 use Tests\TestCase;
 
 class ProductTerminologyTest extends TestCase
 {
-    use RefreshDatabase;
-
-    protected function setUp(): void
+    public function test_from_name_resolves_every_terminology(): void
     {
-        parent::setUp();
-
-        foreach ([
-            'WELLNESS' => 'CLASSES', 'SPIRITUALITY' => 'CLASSES', 'DANCE' => 'CLASSES',
-            'WORKSHOP' => 'REGISTRATIONS', 'EDUCATION' => 'REGISTRATIONS', 'TOURS' => 'BOOKINGS',
-            'BUSINESS' => 'PASSES', 'TECH' => 'PASSES', 'MUSIC' => 'TICKETS', 'OTHER' => 'TICKETS',
-        ] as $key => $terminology) {
-            EventCategory::query()->updateOrCreate(['key' => $key], ['name' => $key, 'terminology' => $terminology]);
+        foreach (ProductTerminology::cases() as $terminology) {
+            $this->assertSame($terminology, ProductTerminology::fromName($terminology->name));
         }
     }
 
-    public function test_for_category_maps_categories_to_terminology(): void
+    public function test_from_name_falls_back_to_tickets_for_null_and_unknown_values(): void
     {
-        $this->assertSame(ProductTerminology::CLASSES, ProductTerminology::forCategory('WELLNESS'));
-        $this->assertSame(ProductTerminology::CLASSES, ProductTerminology::forCategory('SPIRITUALITY'));
-        $this->assertSame(ProductTerminology::CLASSES, ProductTerminology::forCategory('DANCE'));
-        $this->assertSame(ProductTerminology::REGISTRATIONS, ProductTerminology::forCategory('WORKSHOP'));
-        $this->assertSame(ProductTerminology::REGISTRATIONS, ProductTerminology::forCategory('EDUCATION'));
-        $this->assertSame(ProductTerminology::BOOKINGS, ProductTerminology::forCategory('TOURS'));
-        $this->assertSame(ProductTerminology::PASSES, ProductTerminology::forCategory('BUSINESS'));
-        $this->assertSame(ProductTerminology::PASSES, ProductTerminology::forCategory('TECH'));
-        $this->assertSame(ProductTerminology::TICKETS, ProductTerminology::forCategory('MUSIC'));
-        $this->assertSame(ProductTerminology::TICKETS, ProductTerminology::forCategory('OTHER'));
+        $this->assertSame(ProductTerminology::TICKETS, ProductTerminology::fromName(null));
+        $this->assertSame(ProductTerminology::TICKETS, ProductTerminology::fromName('NOT_A_TERMINOLOGY'));
     }
 
-    public function test_for_category_falls_back_to_tickets_for_null_and_unknown_values(): void
+    public function test_every_terminology_has_default_wording(): void
     {
-        $this->assertSame(ProductTerminology::TICKETS, ProductTerminology::forCategory(null));
-        $this->assertSame(ProductTerminology::TICKETS, ProductTerminology::forCategory('NOT_A_CATEGORY'));
-    }
-
-    public function test_every_event_category_resolves_to_a_terminology(): void
-    {
-        foreach (EventCategory::query()->pluck('key') as $key) {
-            $terminology = ProductTerminology::forCategory($key);
-
+        foreach (ProductTerminology::cases() as $terminology) {
             $this->assertNotSame('', $terminology->defaultProductCategoryName());
             $this->assertNotSame('', $terminology->defaultNoProductsMessage());
             $this->assertNotSame('', $terminology->defaultContinueButtonText());
