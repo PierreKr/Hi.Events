@@ -28,7 +28,7 @@ export interface UpsertEventCategoryData {
 
 export const eventCategoryClient = {
     public: async () => {
-        const response = await publicApi.get<GenericDataResponse<PublicEventCategory[]>>('public/event-categories');
+        const response = await publicApi.get<GenericDataResponse<PublicEventCategory[]>>('event-categories');
         return response.data;
     },
 
