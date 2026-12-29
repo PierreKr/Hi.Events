@@ -6,9 +6,6 @@ export interface EventCategoryOption {
     emoji: string;
 }
 
-/**
- * Event categories are stored in the database and managed by the instance admin.
- */
 export const useEventCategories = (): EventCategoryOption[] => {
     const {data} = useGetEventCategories();
 

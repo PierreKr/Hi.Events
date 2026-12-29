@@ -12,7 +12,7 @@ import {useCreateOrganizer} from "../../../mutations/useCreateOrganizer.ts";
 import {useGetAccount} from "../../../queries/useGetAccount.ts";
 import {useFormErrorResponseHandler} from "../../../hooks/useFormErrorResponseHandler.tsx";
 import {useEventCategories} from "../../../constants/eventCategories.ts";
-import {organizerCurrencyOptions} from "../../forms/OrganizerForm";
+import {getOrganizerCurrencyOptions} from "../../forms/OrganizerForm";
 import {timezones} from "../../../../data/timezones.ts";
 import {getDateTimePickerFormat, getTimePickerFormat} from "../../../utilites/dates.ts";
 import {getClientLocale, toIntlLocale} from "../../../locales.ts";
@@ -267,7 +267,7 @@ export const FirstEventStep = ({user, organizer, stepLabel, onPreviewChange}: Fi
                                 <Select
                                     {...form.getInputProps('currency')}
                                     label={t`Currency`}
-                                    data={organizerCurrencyOptions}
+                                    data={getOrganizerCurrencyOptions()}
                                     searchable
                                     required
                                     disabled={isPending}
